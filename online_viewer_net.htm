@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تطبيق تسهيل المذاكرة</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f0f8ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      color: #333;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      color: #007acc;
+    }
+
+    #timer {
+      font-size: 48px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #004080;
+    }
+
+    button {
+      background-color: #007acc;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      margin: 10px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #005f99;
+    }
+
+    #message {
+      margin-top: 25px;
+      font-size: 20px;
+      color: #006600;
+      font-weight: bold;
+      min-height: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ذاكر يا احمد شكرى  ⏰</h1>
+  <div id="timer">00:00:00</div>
+
+  <div>
+    <button id="startBtn">ابدأ المذاكرة</button>
+    <button id="stopBtn" disabled>توقف</button>
+    <button id="resetBtn" disabled>إعادة تعيين</button>
+  </div>
+
+  <div id="message"></div>
+
+  <script>
+    let startTime = null;
+    let elapsedTime = 0;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById('timer');
+    const message = document.getElementById('message');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function updateTimer() {
+      elapsedTime = Date.now() - startTime;
+      const totalSeconds = Math.floor(elapsedTime / 1000);
+
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      timerDisplay.textContent =
+        `${hours.toString().padStart(2,'0')}:` +
+        `${minutes.toString().padStart(2,'0')}:` +
+        `${seconds.toString().padStart(2,'0')}`;
+    }
+
+    startBtn.addEventListener('click', () => {
+      startTime = Date.now() - elapsedTime;
+      timerInterval = setInterval(updateTimer, 1000);
+      startBtn.disabled = true;
+      stopBtn.disabled = false;
+      resetBtn.disabled = true;
+      message.textContent = 'بالتوفيق في مذاكرتك!';
+    });
+
+    stopBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      resetBtn.disabled = false;
+
+      // تحفيز حسب الوقت
+      const totalSeconds = Math.floor(elapsedTime / 1000);
+      if (totalSeconds < 600) {
+        message.textContent = 'حاول تركز أكثر واطول فترة المذاكرة! 💪';
+      } else if (totalSeconds < 1800) {
+        message.textContent = 'شغل ممتاز! استمر هكذا 😊';
+      } else {
+        message.textContent = 'رائع جداً! أنت فعلاً مجتهد 🔥';
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      elapsedTime = 0;
+      timerDisplay.textContent = '00:00:00';
+      message.textContent = '';
+      resetBtn.disabled = true;
+    });
+  </script>
+
+</body>
+</html>
